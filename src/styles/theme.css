@@ -1,0 +1,310 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   青岚造物 · QINGLAN — 宋式装裱 × 矿物青绿设计系统 2.0
+   Day:   宣纸青绿 (Archival Xuan Paper & Song Mineral Pigments)
+   Night: 夜墨青岚 (Lacquer Ink & Nocturnal Cyan-Mist)
+   ========================================================================== */
+
+:root,
+[data-theme="day"] {
+  --bg-paper: #F2ECE1;
+  --bg-scroll: #F9F5EC;
+  --bg-scroll-elevated: #FFFDF8;
+  --bg-glass: rgba(242, 236, 225, 0.84);
+  --bg-glass-strong: rgba(249, 245, 236, 0.96);
+
+  --ink-primary: #151A1C;
+  --ink-secondary: #3A454B;
+  --ink-muted: #5C686F;
+
+  --azurite: #17434E;
+  --malachite: #266D61;
+  --ochre-gold: #A67E45;
+  --cinnabar: #B53524;
+  --cinnabar-ink: #FAF6EE;
+
+  --border-subtle: rgba(23, 67, 78, 0.14);
+  --border-strong: rgba(23, 67, 78, 0.30);
+  --border-gold: rgba(166, 126, 69, 0.40);
+
+  --accent-soft: rgba(38, 109, 97, 0.09);
+  --azurite-soft: rgba(23, 67, 78, 0.08);
+  --cinnabar-soft: rgba(181, 53, 36, 0.09);
+  --gold-soft: rgba(166, 126, 69, 0.10);
+
+  --shadow-mount: 0 22px 54px -28px rgba(22, 27, 29, 0.22), 0 1px 0 rgba(255, 255, 255, 0.65) inset;
+  --shadow-mount-hover: 0 30px 70px -28px rgba(23, 67, 78, 0.26), 0 0 0 1px rgba(38, 109, 97, 0.32);
+
+  --grain-opacity: 0.048;
+  --watermark-ink: rgba(23, 67, 78, 0.045);
+  --selection-bg: rgba(38, 109, 97, 0.22);
+  --selection-text: #161B1D;
+
+  color-scheme: light;
+}
+
+[data-theme="night"] {
+  --bg-paper: #091015;
+  --bg-scroll: #0E171E;
+  --bg-scroll-elevated: #13202A;
+  --bg-glass: rgba(9, 16, 21, 0.80);
+  --bg-glass-strong: rgba(14, 23, 30, 0.96);
+
+  --ink-primary: #EFE9DC;
+  --ink-secondary: #AAB8C1;
+  --ink-muted: #82939D;
+
+  --azurite: #2F8190;
+  --malachite: #4BB5A4;
+  --ochre-gold: #D5B16E;
+  --cinnabar: #D94B39;
+  --cinnabar-ink: #F9F4EA;
+
+  --border-subtle: rgba(75, 181, 164, 0.15);
+  --border-strong: rgba(75, 181, 164, 0.34);
+  --border-gold: rgba(213, 177, 110, 0.34);
+
+  --accent-soft: rgba(75, 181, 164, 0.12);
+  --azurite-soft: rgba(47, 129, 144, 0.16);
+  --cinnabar-soft: rgba(217, 75, 57, 0.15);
+  --gold-soft: rgba(213, 177, 110, 0.11);
+
+  --shadow-mount: 0 28px 68px -28px rgba(0, 0, 0, 0.78), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  --shadow-mount-hover: 0 34px 78px -26px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(75, 181, 164, 0.38);
+
+  --grain-opacity: 0.038;
+  --watermark-ink: rgba(75, 181, 164, 0.05);
+  --selection-bg: rgba(75, 181, 164, 0.28);
+  --selection-text: #ECE5D8;
+
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-paper);
+    color: var(--ink-primary);
+    font-family: "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-paper);
+    color: var(--ink-primary);
+    overflow-x: hidden;
+    transition: background-color 260ms ease-out, color 260ms ease-out;
+  }
+
+  ::selection {
+    background: var(--selection-bg);
+    color: var(--selection-text);
+  }
+}
+
+/* Typography Utilities */
+.font-serif-cn {
+  font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+}
+
+.font-serif-en {
+  font-family: "Cormorant Garamond", "Noto Serif SC", Georgia, serif;
+}
+
+.font-sans-body {
+  font-family: "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-mono-tech {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.writing-vertical {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+
+/* Fast GPU-friendly surface transitions (avoid repainting box-shadow every frame) */
+.surface-transition {
+  transition: background-color 240ms ease-out, border-color 240ms ease-out, color 240ms ease-out;
+}
+
+/* Song-Dynasty Museum Mounting Frame (宋式装裱几何 · 零掉帧优化) */
+.mount-frame {
+  position: relative;
+  background-color: var(--bg-scroll);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-mount);
+  border-radius: 4px;
+  transition: border-color 240ms ease-out, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mount-frame::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 2px;
+  pointer-events: none;
+  opacity: 0.45;
+  transition: border-color 240ms ease-out, opacity 240ms ease-out;
+}
+
+.mount-frame:hover {
+  border-color: var(--border-strong);
+}
+
+.mount-frame:hover::before {
+  border-color: var(--border-gold);
+  opacity: 0.72;
+}
+
+/* Architectural silk panel for floating overlays */
+.silk-panel {
+  background-color: var(--bg-glass-strong);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-mount);
+  transition: border-color 220ms ease-out;
+}
+
+/* Horizontal silk divider with centered gold diamond */
+.silk-divider {
+  position: relative;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--border-subtle) 18%,
+    var(--border-gold) 50%,
+    var(--border-subtle) 82%,
+    transparent 100%
+  );
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-paper);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--malachite);
+}
+
+/* Lightweight GPU-only ink ripple around seal toggle */
+@keyframes ink-diffusion-bloom {
+  0% {
+    transform: translate(-50%, -50%) scale(0.25);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(3.4);
+    opacity: 0;
+  }
+}
+
+.ink-bloom-ring {
+  animation: ink-diffusion-bloom 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Subtle breathing jade indicator */
+@keyframes jade-breathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+.jade-pulse {
+  animation: jade-breathe 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Flow packet animation for SynthFlow DAG */
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.animate-dash-flow {
+  animation: dash-flow 1.1s linear infinite;
+}
+
+/* GPU-composited landscape ambient drift & float (0.0ms main-thread JS) */
+@keyframes ql-mist-drift {
+  0%, 100% {
+    transform: translate3d(-28px, 0, 0);
+  }
+  50% {
+    transform: translate3d(28px, 0, 0);
+  }
+}
+
+@keyframes ql-crane-glide {
+  0%, 100% {
+    transform: translate3d(-18px, 0, 0);
+  }
+  50% {
+    transform: translate3d(24px, -6px, 0);
+  }
+}
+
+@keyframes ql-float-y {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 4px, 0);
+  }
+}
+
+.ql-mist-slow {
+  animation: ql-mist-drift 28s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ql-mist-reverse {
+  animation: ql-mist-drift 34s ease-in-out infinite reverse;
+  will-change: transform;
+}
+
+.ql-crane-drift {
+  animation: ql-crane-glide 24s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ql-float-down {
+  animation: ql-float-y 2.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .jade-pulse,
+  .ink-bloom-ring,
+  .animate-dash-flow,
+  .ql-mist-slow,
+  .ql-mist-reverse,
+  .ql-crane-drift,
+  .ql-float-down {
+    animation: none;
+  }
+}

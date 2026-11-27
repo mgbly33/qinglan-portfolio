@@ -1,0 +1,10 @@
+# 青岚造物 · QINGLAN — Cursor / Agent Rules
+
+- Strictly keep all project files, dependencies, and build outputs inside `projects/qinglan-portfolio/`. Never touch sibling project folders or parent planning docs.
+- Visual palette is strictly Chinese mineral pigments & Xuan paper ink:
+  - Day (宣纸青绿): bg #F4EFE6, card #FAF7F1, ink #1A1E21, muted #59636A, azurite #1C4E5B, malachite #2E7D6F, ochre-gold #B08952, cinnabar #B83B2A.
+  - Night (夜墨青岚): bg #0B1217, card #111B22, moon-white #EAE4D9, mist-gray #8E9BA3, cyan-mist #4FB8A8, deep-teal #2B7A88, gold-dust #D4AF6A, cinnabar #D44A38.
+- Forbidden: cyberpunk neon glow, purple-pink gradients, generic dark-gold brushed cards, default Tailwind blue SaaS cards.
+- All profile info, pricing, contacts, and project links must come from `src/config/profile.ts` and `src/data/projects.ts`.
+- All visible UI text must support instant `zh` / `en` switching.
+- Motion easing: `cubic-bezier(0.22, 1, 0.36, 1)` ("ink diffusing in water, scroll gently unfurling").
