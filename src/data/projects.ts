@@ -55,11 +55,9 @@ export interface ProjectItem {
   repoUrl: string;
   techStack: string[];
   metrics: ProjectMetric[];
-  demoCredentials: {
-    role: BilingualText;
-    account: string;
-    password: string;
+  demo: {
     hint: BilingualText;
+    credentials?: { account: string; password: string };
   };
   caseStudy: {
     businessContext: BilingualText;
@@ -96,7 +94,7 @@ export const CURATED_PROJECTS: ProjectItem[] = [
     },
     previewKind: 'aura',
     previewImage: '',
-    liveUrl: 'https://aura-acoustic-demo.qinglan.studio',
+    liveUrl: 'https://mgbly33-aura.netlify.app',
     repoUrl: 'https://github.com/mgbly33/aura-acoustic',
     techStack: ['React 19', 'Three.js', 'WebGL PBR', 'Node.js / Fastify', 'Prisma', 'PostgreSQL'],
     metrics: [
@@ -104,13 +102,10 @@ export const CURATED_PROJECTS: ProjectItem[] = [
       { value: '+140%', label: { zh: '高客单定制转化', en: 'Configurator Conv.' } },
       { value: '< 1.2s', label: { zh: '首屏可交互耗时', en: 'First Interactive' } },
     ],
-    demoCredentials: {
-      role: { zh: '品牌管理后台演示账号', en: 'Admin Studio Demo Account' },
-      account: 'curator@aura-audio.demo',
-      password: 'AuraStudio#2026',
+    demo: {
       hint: {
-        zh: '前台 3D 定制器可直接免登录体验，后台支持查看实时定制单与 SKU 库存。',
-        en: '3D storefront is open without sign-in; use credentials above for order & SKU studio.',
+        zh: '免登录体验 3D 定制。选择材质、添加铭文并保存方案，也可以提交定制预订，用预订编号和邮箱查询进度。',
+        en: 'Try the 3D customizer as a guest. Choose materials, add an engraving and save your design, or reserve your build and check its status with your reservation number and email.',
       },
     },
     caseStudy: {
@@ -281,7 +276,7 @@ export const CURATED_PROJECTS: ProjectItem[] = [
     },
     previewKind: 'pulseops',
     previewImage: '',
-    liveUrl: 'https://pulseops-saas-demo.qinglan.studio',
+    liveUrl: 'https://mgbly33-pulseops.netlify.app',
     repoUrl: 'https://github.com/mgbly33/pulseops-saas',
     techStack: ['React 19', 'TypeScript', 'Recharts', 'Node.js / Fastify', 'RBAC', 'PostgreSQL'],
     metrics: [
@@ -289,13 +284,11 @@ export const CURATED_PROJECTS: ProjectItem[] = [
       { value: 'RBAC', label: { zh: '多租户 4 级权限', en: '4-Tier Multi-Tenant' } },
       { value: '100%', label: { zh: '关键动作审计追踪', en: 'Audited Mutations' } },
     ],
-    demoCredentials: {
-      role: { zh: '多角色 SaaS 体验账号（支持切换管理员/分析师）', en: 'Multi-Role Demo Workspace' },
-      account: 'owner@pulseops.demo',
-      password: 'PulseOps#2026',
+    demo: {
+      credentials: { account: 'analyst@pulseops.io', password: 'PulseView2026!' },
       hint: {
-        zh: '登录后可在工作台一键体验 Owner / Analyst 权限隔离差异与实时 CSV 报表导出。',
-        en: 'Sign in to inspect Owner vs. Analyst permission boundaries and live CSV reporting.',
+        zh: '使用只读分析师账号登录，切换两个示例工作区，查看各自的营收指标与图表。',
+        en: 'Sign in with the read-only analyst account. Switch between the two sample workspaces to explore their revenue metrics and charts.',
       },
     },
     caseStudy: {
@@ -456,7 +449,7 @@ export const CURATED_PROJECTS: ProjectItem[] = [
     },
     previewKind: 'synthflow',
     previewImage: '',
-    liveUrl: 'https://synthflow-ai-demo.qinglan.studio',
+    liveUrl: 'https://mgbly33-synthflow.netlify.app',
     repoUrl: 'https://github.com/mgbly33/synthflow-ai',
     techStack: ['React Flow', 'TypeScript', 'Python FastAPI', 'SSE Streaming', 'DAG Engine', 'RAG'],
     metrics: [
@@ -464,13 +457,10 @@ export const CURATED_PROJECTS: ProjectItem[] = [
       { value: 'DAG', label: { zh: '异步拓扑并行编排', en: 'Async Parallel DAG' } },
       { value: 'Multi-LLM', label: { zh: '多模型无缝路由', en: 'Unified Model Router' } },
     ],
-    demoCredentials: {
-      role: { zh: '画布免密体验 + 内置 Mock/真实双模推理', en: 'Instant Canvas + Dual-Mode Runtime' },
-      account: 'architect@synthflow.demo',
-      password: 'SynthFlow#2026',
+    demo: {
       hint: {
-        zh: '未填写个人 API Key 时自动启用高拟真流式演示引擎，完整复现节点点亮与 Token 观测。',
-        en: 'Works out-of-the-box with realistic simulated streaming when no API key is configured.',
+        zh: '免登录，也无需 API Key。输入一条客服消息，查看浏览器如何按本地规则分流到退款、技术支持或常规咨询，并逐步显示执行结果。',
+        en: 'No sign-in or API key required. Enter a support message and watch a local rule route it to refunds, technical support or general inquiries, step by step in your browser.',
       },
     },
     caseStudy: {

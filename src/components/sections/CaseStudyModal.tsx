@@ -162,7 +162,7 @@ export const CaseStudyModal: React.FC<CaseStudyModalProps> = ({ project, onClose
     { id: 'overview', icon: <FileText className="h-3.5 w-3.5" />, zh: '商业与洞察', en: 'Overview' },
     { id: 'architecture', icon: <Layers className="h-3.5 w-3.5" />, zh: '交互架构图', en: 'Architecture' },
     { id: 'code', icon: <Code2 className="h-3.5 w-3.5" />, zh: '核心代码摘录', en: 'Code Excerpt' },
-    { id: 'demo', icon: <KeyRound className="h-3.5 w-3.5" />, zh: '体验账号与访问', en: 'Demo & Access' },
+    { id: 'demo', icon: <KeyRound className="h-3.5 w-3.5" />, zh: '体验指引', en: 'Demo Guide' },
   ];
 
   if (typeof document === 'undefined') return null;
@@ -579,56 +579,38 @@ export const CaseStudyModal: React.FC<CaseStudyModalProps> = ({ project, onClose
                         {t.exhibition.modal.demoTitle}
                       </h4>
                     </div>
-                    <p className="mb-4 text-xs leading-relaxed sm:text-sm" style={{ color: 'var(--ink-secondary)' }}>
-                      {project.demoCredentials.role[lang]} — {project.demoCredentials.hint[lang]}
+                    <p className="text-xs leading-relaxed sm:text-sm" style={{ color: 'var(--ink-secondary)' }}>
+                      {project.demo.hint[lang]}
                     </p>
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <div
-                        className="flex items-center justify-between rounded-[3px] border px-3.5 py-2.5"
-                        style={{ backgroundColor: 'var(--bg-scroll)', borderColor: 'var(--border-subtle)' }}
-                      >
-                        <div className="min-w-0">
-                          <div className="text-[10px]" style={{ color: 'var(--ink-muted)' }}>
-                            {t.exhibition.modal.accountLabel}
+                    {project.demo.credentials && (
+                      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        {[
+                          [t.exhibition.modal.accountLabel, project.demo.credentials.account],
+                          [t.exhibition.modal.passwordLabel, project.demo.credentials.password],
+                        ].map(([label, value]) => (
+                          <div
+                            key={label}
+                            className="flex items-center justify-between rounded-[3px] border px-3.5 py-2.5"
+                            style={{ backgroundColor: 'var(--bg-scroll)', borderColor: 'var(--border-subtle)' }}
+                          >
+                            <div className="min-w-0">
+                              <div className="text-[10px]" style={{ color: 'var(--ink-muted)' }}>{label}</div>
+                              <div className="break-all font-mono-tech text-xs" style={{ color: 'var(--ink-primary)' }}>{value}</div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => handleCopy(value)}
+                              aria-label={`${t.exhibition.modal.copy} ${label}`}
+                              className="ml-2 inline-flex shrink-0 cursor-pointer items-center gap-1 text-xs"
+                              style={{ color: 'var(--azurite)' }}
+                            >
+                              <Copy className="h-3.5 w-3.5" />
+                              <span>{t.exhibition.modal.copy}</span>
+                            </button>
                           </div>
-                          <div className="truncate font-mono-tech text-xs" style={{ color: 'var(--ink-primary)' }}>
-                            {project.demoCredentials.account}
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleCopy(project.demoCredentials.account)}
-                          className="ml-2 inline-flex shrink-0 cursor-pointer items-center gap-1 text-xs"
-                          style={{ color: 'var(--azurite)' }}
-                        >
-                          <Copy className="h-3.5 w-3.5" />
-                          <span>{t.exhibition.modal.copy}</span>
-                        </button>
+                        ))}
                       </div>
-
-                      <div
-                        className="flex items-center justify-between rounded-[3px] border px-3.5 py-2.5"
-                        style={{ backgroundColor: 'var(--bg-scroll)', borderColor: 'var(--border-subtle)' }}
-                      >
-                        <div className="min-w-0">
-                          <div className="text-[10px]" style={{ color: 'var(--ink-muted)' }}>
-                            {t.exhibition.modal.passwordLabel}
-                          </div>
-                          <div className="truncate font-mono-tech text-xs" style={{ color: 'var(--ink-primary)' }}>
-                            {project.demoCredentials.password}
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleCopy(project.demoCredentials.password)}
-                          className="ml-2 inline-flex shrink-0 cursor-pointer items-center gap-1 text-xs"
-                          style={{ color: 'var(--azurite)' }}
-                        >
-                          <Copy className="h-3.5 w-3.5" />
-                          <span>{t.exhibition.modal.copy}</span>
-                        </button>
-                      </div>
-                    </div>
+                    )}
                   </div>
 
                   {/* Quick Delivery Standards Checklist */}
