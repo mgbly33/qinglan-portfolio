@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   CheckCircle2,
@@ -8,13 +8,52 @@ import {
   Mail,
   MapPin,
   MessageSquare,
+  Plus,
   RotateCcw,
   Send,
+  X,
 } from 'lucide-react';
-import { STUDIO_PROFILE, type ServiceOffering } from '../../config/profile';
+import { STUDIO_PROFILE, type BilingualText, type ServiceOffering } from '../../config/profile';
 import { useApp } from '../../context/AppContext';
 import { SectionHeader } from '../ui/SectionHeader';
 import { CinnabarSeal } from '../ui/CinnabarSeal';
+
+const textField = 'min-w-0 w-full rounded-[3px] border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3 py-2.5 text-sm text-[var(--ink-primary)] outline-none focus:border-[var(--malachite)]';
+const choice = 'inline-flex items-center justify-center gap-1.5 rounded-[3px] border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3 py-2 text-xs text-[var(--ink-secondary)] hover:border-[var(--malachite)] aria-pressed:border-[var(--malachite)] aria-pressed:bg-[var(--accent-soft)] aria-pressed:text-[var(--malachite)]';
+
+interface BriefChoiceProps {
+  label: string;
+  options: readonly (BilingualText & { id: string })[];
+  selected: string;
+  onSelect: (id: string) => void;
+  customLabel: string;
+  placeholder: string;
+  text: string;
+  onText: (text: string) => void;
+}
+
+function BriefChoice({ label, options, selected, onSelect, customLabel, placeholder, text, onText }: BriefChoiceProps) {
+  const { lang } = useApp();
+  return (
+    <fieldset className="min-w-0">
+      <legend className="mb-2.5 text-xs font-medium text-[var(--ink-secondary)]">{label}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((opt) => (
+          <button key={opt.id} type="button" className={choice} aria-pressed={selected === opt.id}
+            onClick={() => onSelect(selected === opt.id ? '' : opt.id)}>{opt[lang]}</button>
+        ))}
+        <button type="button" className={choice} aria-pressed={selected === 'custom'}
+          onClick={() => onSelect(selected === 'custom' ? '' : 'custom')}>
+          <Plus size={13} />{customLabel}
+        </button>
+      </div>
+      {selected === 'custom' && (
+        <input className={`${textField} mt-2`} aria-label={customLabel} placeholder={placeholder}
+          required pattern=".*\S.*" value={text} onChange={(e) => onText(e.target.value)} />
+      )}
+    </fieldset>
+  );
+}
 
 function deriveClientSeal(name: string): string {
   const cleaned = name.trim();
@@ -42,9 +81,15 @@ export const CommissionSection: React.FC = () => {
     clearEstimatorDraft,
   } = useApp();
 
-  const [selectedServices, setSelectedServices] = useState<ServiceOffering['id'][]>(['brand-flagship']);
-  const [budgetId, setBudgetId] = useState<string>(STUDIO_PROFILE.budgetOptions[1].id);
-  const [timelineId, setTimelineId] = useState<string>(STUDIO_PROFILE.timelineOptions[0].id);
+  const [selectedServices, setSelectedServices] = useState<ServiceOffering['id'][]>([]);
+  const [budgetId, setBudgetId] = useState('');
+  const [timelineId, setTimelineId] = useState('');
+  const [scopeOpen, setScopeOpen] = useState(false);
+  const [customScope, setCustomScope] = useState('');
+  const [customBudget, setCustomBudget] = useState('');
+  const [customTimeline, setCustomTimeline] = useState('');
+  const [details, setDetails] = useState<{ id: number; label: string; value: string }[]>([]);
+  const nextDetailId = useRef(0);
   const [clientName, setClientName] = useState('');
   const [clientContact, setClientContact] = useState('');
   const [brief, setBrief] = useState('');
@@ -78,7 +123,7 @@ export const CommissionSection: React.FC = () => {
   const toggleService = (id: ServiceOffering['id']) => {
     setSelectedServices((prev) => {
       if (prev.includes(id)) {
-        return prev.length === 1 ? prev : prev.filter((item) => item !== id);
+        return prev.filter((item) => item !== id);
       }
       return [...prev, id];
     });
@@ -93,37 +138,45 @@ export const CommissionSection: React.FC = () => {
     }
   };
 
+  const extraScope = scopeOpen ? customScope.trim() : '';
+  const filledDetails = details.map(({ label, value }) => ({ label: label.trim(), value: value.trim() }))
+    .filter(({ label, value }) => label && value);
+
   const buildStructuredBrief = () => {
     const scopeNames = STUDIO_PROFILE.services
       .filter((s) => selectedServices.includes(s.id))
-      .map((s) => s.title[lang])
-      .join(' / ');
+      .map((s) => s.title[lang]);
+    if (extraScope) scopeNames.push(extraScope);
+    const scope = scopeNames.join(' / ') || t.commission.openQuestion;
 
     const budgetObj = STUDIO_PROFILE.budgetOptions.find((b) => b.id === budgetId);
     const timelineObj = STUDIO_PROFILE.timelineOptions.find((tl) => tl.id === timelineId);
+    const budget = budgetId === 'custom' ? customBudget.trim() : budgetObj?.[lang] || t.commission.openQuestion;
+    const timeline = timelineId === 'custom' ? customTimeline.trim() : timelineObj?.[lang] || t.commission.openQuestion;
 
     const lines =
       lang === 'zh'
         ? [
             t.commission.briefHeader,
-            `意向方向：${scopeNames}`,
-            `预计预算：${budgetObj?.zh ?? ''}`,
-            `期望节奏：${timelineObj?.zh ?? ''}`,
+            `意向方向：${scope}`,
+            `预计预算：${budget}`,
+            `期望节奏：${timeline}`,
             `称呼：${clientName.trim()}`,
             `联系方式：${clientContact.trim()}`,
             `项目简述：${brief.trim() || '（待微信/邮件进一步沟通详情）'}`,
           ]
         : [
             t.commission.briefHeader,
-            `Scope: ${scopeNames}`,
-            `Budget: ${budgetObj?.en ?? ''}`,
-            `Timeline: ${timelineObj?.en ?? ''}`,
+            `Scope: ${scope}`,
+            `Budget: ${budget}`,
+            `Timeline: ${timeline}`,
             `Name: ${clientName.trim()}`,
             `Contact: ${clientContact.trim()}`,
             `Overview: ${brief.trim() || '(To be discussed directly)'}`,
           ];
 
-    return lines.join('\n');
+    return [...lines, ...filledDetails.map(({ label, value }) =>
+      `${label}${lang === 'zh' ? '：' : ': '}${value}`)].join('\n');
   };
 
   const generatedBrief = submittedMode !== 'none' ? buildStructuredBrief() : '';
@@ -164,6 +217,10 @@ export const CommissionSection: React.FC = () => {
             services: selectedServices,
             budget: budgetId,
             timeline: timelineId,
+            customScope: extraScope,
+            customBudget: budgetId === 'custom' ? customBudget.trim() : '',
+            customTimeline: timelineId === 'custom' ? customTimeline.trim() : '',
+            details: filledDetails,
             name: clientName.trim(),
             contact: clientContact.trim(),
             brief: brief.trim(),
@@ -391,7 +448,7 @@ export const CommissionSection: React.FC = () => {
           >
             <div className="mount-frame p-6 sm:p-8">
               {submittedMode === 'none' ? (
-                <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+                <form onSubmit={handleSubmit} className="space-y-6">
                   <div className="flex items-center justify-between gap-4">
                     <div>
                       <h3
@@ -437,6 +494,7 @@ export const CommissionSection: React.FC = () => {
                           <button
                             key={service.id}
                             type="button"
+                            aria-pressed={active}
                             onClick={() => toggleService(service.id)}
                             className="cursor-pointer rounded-[3px] border px-3.5 py-2 text-xs font-medium transition-all duration-300"
                             style={{
@@ -449,70 +507,24 @@ export const CommissionSection: React.FC = () => {
                           </button>
                         );
                       })}
+                      <button type="button" className={choice} aria-pressed={scopeOpen}
+                        onClick={() => setScopeOpen(!scopeOpen)}><Plus size={13} />{t.commission.customScope}</button>
                     </div>
+                    {scopeOpen && (
+                      <input className={`${textField} mt-2`} aria-label={t.commission.customScope}
+                        required pattern=".*\S.*" placeholder={t.commission.scopeExample}
+                        value={customScope} onChange={(e) => setCustomScope(e.target.value)} />
+                    )}
                   </div>
 
                   {/* Budget & Timeline */}
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    <div>
-                      <label
-                        className="mb-2.5 block text-xs font-medium"
-                        style={{ color: 'var(--ink-secondary)' }}
-                      >
-                        {t.commission.budgetLabel}
-                      </label>
-                      <div className="grid grid-cols-2 gap-2">
-                        {STUDIO_PROFILE.budgetOptions.map((opt) => {
-                          const active = budgetId === opt.id;
-                          return (
-                            <button
-                              key={opt.id}
-                              type="button"
-                              onClick={() => setBudgetId(opt.id)}
-                              className="cursor-pointer rounded-[3px] border px-3 py-2 text-xs transition-all duration-300"
-                              style={{
-                                backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-paper)',
-                                borderColor: active ? 'var(--malachite)' : 'var(--border-subtle)',
-                                color: active ? 'var(--malachite)' : 'var(--ink-secondary)',
-                                fontWeight: active ? 600 : 400,
-                              }}
-                            >
-                              {opt[lang]}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    <div>
-                      <label
-                        className="mb-2.5 block text-xs font-medium"
-                        style={{ color: 'var(--ink-secondary)' }}
-                      >
-                        {t.commission.timelineLabel}
-                      </label>
-                      <div className="flex flex-col gap-2">
-                        {STUDIO_PROFILE.timelineOptions.map((opt) => {
-                          const active = timelineId === opt.id;
-                          return (
-                            <button
-                              key={opt.id}
-                              type="button"
-                              onClick={() => setTimelineId(opt.id)}
-                              className="cursor-pointer rounded-[3px] border px-3 py-2 text-left text-xs transition-all duration-300"
-                              style={{
-                                backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-paper)',
-                                borderColor: active ? 'var(--malachite)' : 'var(--border-subtle)',
-                                color: active ? 'var(--malachite)' : 'var(--ink-secondary)',
-                                fontWeight: active ? 600 : 400,
-                              }}
-                            >
-                              {opt[lang]}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
+                    <BriefChoice label={t.commission.budgetLabel} options={STUDIO_PROFILE.budgetOptions}
+                      selected={budgetId} onSelect={setBudgetId} customLabel={t.commission.customBudget}
+                      placeholder={t.commission.budgetExample} text={customBudget} onText={setCustomBudget} />
+                    <BriefChoice label={t.commission.timelineLabel} options={STUDIO_PROFILE.timelineOptions}
+                      selected={timelineId} onSelect={setTimelineId} customLabel={t.commission.customTimeline}
+                      placeholder={t.commission.timelineExample} text={customTimeline} onText={setCustomTimeline} />
                   </div>
 
                   {/* Name & Contact */}
@@ -596,6 +608,27 @@ export const CommissionSection: React.FC = () => {
                     />
                   </div>
 
+                  <div className="space-y-3">
+                    {details.map((detail, i) => (
+                      <div key={detail.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto]">
+                        {(['label', 'value'] as const).map((key) => (
+                          <input key={key} className={`${textField} ${key === 'value' ? 'col-start-1 row-start-2 sm:col-start-2 sm:row-start-1' : ''}`}
+                            aria-label={`${key === 'label' ? t.commission.detailName : t.commission.detailValue} ${i + 1}`}
+                            placeholder={key === 'label' ? t.commission.detailNameExample : t.commission.detailValueExample}
+                            required={Boolean(detail.label || detail.value)} pattern=".*\S.*" value={detail[key]}
+                            onChange={(e) => setDetails(details.map((d) => d.id === detail.id ? { ...d, [key]: e.target.value } : d))} />
+                        ))}
+                        <button type="button" className="col-start-2 row-start-1 grid h-10 w-9 place-items-center text-[var(--ink-muted)] hover:text-[var(--cinnabar)] sm:col-start-3"
+                          aria-label={`${t.commission.removeDetail} ${i + 1}`} title={t.commission.removeDetail}
+                          onClick={() => setDetails(details.filter((d) => d.id !== detail.id))}><X size={16} /></button>
+                      </div>
+                    ))}
+                    <button type="button" className={choice}
+                      onClick={() => setDetails([...details, { id: nextDetailId.current++, label: '', value: '' }])}>
+                      <Plus size={14} />{t.commission.addDetail}
+                    </button>
+                  </div>
+
                   {errorMsg && (
                     <p className="text-xs font-medium" style={{ color: 'var(--cinnabar)' }}>
                       {errorMsg}
@@ -607,13 +640,21 @@ export const CommissionSection: React.FC = () => {
                       <span className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>
                         {STUDIO_PROFILE.availability.responseTime[lang]}
                       </span>
-                      {(clientName || clientContact || brief) && (
+                      {(clientName || clientContact || brief || selectedServices.length > 0 || budgetId || timelineId || scopeOpen || details.length > 0 || customScope || customBudget || customTimeline) && (
                         <button
                           type="button"
                           onClick={() => {
                             setClientName('');
                             setClientContact('');
                             setBrief('');
+                            setSelectedServices([]);
+                            setBudgetId('');
+                            setTimelineId('');
+                            setScopeOpen(false);
+                            setCustomScope('');
+                            setCustomBudget('');
+                            setCustomTimeline('');
+                            setDetails([]);
                             setFieldErrors({});
                             setErrorMsg('');
                           }}
